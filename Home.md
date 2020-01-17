@@ -1,6 +1,6 @@
 # Fejlesztői dokumentáció
 * Megoldási ötletek
-  * Mikrovezérlő
+  * [Mikrovezérlő](https://github.com/petinexus/Projekt/wiki/Mikrovez%C3%A9rl%C5%91-%C3%B6tletek)
   * Hőmérő szenzor
   * Beavatkozó eszköz
 * Hardver
