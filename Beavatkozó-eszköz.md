@@ -1,0 +1,4 @@
+# Relé modul
+<img src="https://sc02.alicdn.com/kf/HTB1rbOuX.jrK1RkHFNRq6ySvpXaG/1-Channel-5V-Relay-Module-5v-Power.jpg_350x350.jpg" width="200" height="200" />
+
+A kazán vezérlésére egy egyszerű, egy csatornás relé modult használunk, mivel ez teljes mértékben megfelel az elvárásoknak. Maga a modul 5 V-os, de 3.3 V-ról is megfelelően üzemel, ami számunkra fontos, hiszen a vezérlő csak 3.3 V-os feszültséget képes leadni - értelemszerűen ennyivel is vezérel. Biztosítva van a tranzisztoros leválasztás a tekercsről, ezért nem terheli meg az eszközt a relé behúzása. Megtalálható még rajta két darab visszajelző LED. Az egyik a tápfeszültség jelenlétét jelzi, a másik pedig az aktuális állapotot vagyis, hogy a relé be van e húzva vagy nem. A manapság használatos 3-as kivezetés van, középen a COM vagyis a közös ponttal. A fűtés bekapcsolása pedig a COM és NO portra lesz ráillesztve, mivel így esetleges hiba esetén a fűtés nem marad bekapcsolva.
