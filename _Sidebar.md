@@ -7,4 +7,4 @@
 * Szoftver
   * [Felhasznált szoftverek, programozási környezet](https://github.com/petinexus/Projekt/wiki/IDE)
   * Mikrovezérlőre írt szoftver
-* Összeépítés
+* [Összeépítés](https://github.com/petinexus/Projekt/wiki/%C3%96ssze%C3%A9p%C3%ADt%C3%A9s)
