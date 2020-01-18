@@ -7,5 +7,5 @@
 * [Hardver](https://github.com/petinexus/Projekt/wiki/Hardver)
 * Szoftver
   * [Felhasznált szoftverek, programozási környezet](https://github.com/petinexus/Projekt/wiki/IDE)
-  * Mikrovezérlőre írt szoftver
+  * [Mikrovezérlőre írt szoftver](https://github.com/petinexus/Projekt/wiki/Program)
 * [Összeépítés](https://github.com/petinexus/Projekt/wiki/%C3%96ssze%C3%A9p%C3%ADt%C3%A9s)
