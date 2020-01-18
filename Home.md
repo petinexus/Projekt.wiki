@@ -5,7 +5,7 @@
   * [Beavatkozó eszköz](https://github.com/petinexus/Projekt/wiki/Beavatkoz%C3%B3-eszk%C3%B6z)
 * [Hardver](https://github.com/petinexus/Projekt/wiki/Hardver)
 * Szoftver
-  * Felhasznált szoftverek, programozási környezet
+  * [Felhasznált szoftverek, programozási környezet](https://github.com/petinexus/Projekt/wiki/IDE)
   * Mikrovezérlőre írt szoftver
 * Összeépítés
 # Felhasználói dokumentáció
