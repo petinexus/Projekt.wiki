@@ -193,18 +193,89 @@ Kazán ki-, illetve bekapcsolása, ha eléri az adott értékeket a hőmérsékl
 }
 
 ```
+Az e-mail küldés, illetve az adatbázisban való tárolás műveletei, alább lesznek kifejtve.
 
 ## A funkciók megvalósításához használt kódok
 ### Webes felület
 A webes felület kialakítása teljes mértékben a program által történik, egy setter függvényben:
 ```c++
-using namespace std;
-int main()
+void setHTML()
 {
-  cout<<"a kod helye";
-  return 0;
-}
+  webString = "<html><head>\n";
+  webString += "<meta http-equiv=\"refresh\" content=\"60;url=http://" + WiFi.localIP().toString() + "\"> \n";
+  webString += "<script type=\"text/javascript\" src=\"https://www.gstatic.com/charts/loader.js\"></script> \n";
+  webString += "   <script type=\"text/javascript\"> \n";
+  webString += "    google.charts.load('current', {'packages':['gauge']}); \n";
+  webString += "    google.charts.setOnLoadCallback(drawTempChart); \n";
+  webString += "   function drawTempChart() { \n";
+  webString += "      var data = google.visualization.arrayToDataTable([ \n";
+  webString += "        ['Label', 'Value'], ";
+  webString += "        ['\xB0C',  ";
+  webString += t;
+  webString += " ], ";
+  webString += "       ]); \n";
+  webString += "    var options = {";
+  webString += "      width: 250, height: 150,";
+  webString += "      min: -10, max: 50,";
+  webString += "      greenFrom: -10, greenTo: " + String(beho-C) + ",";
+  webString += "      yellowFrom: " + String(beho-C) + ", yellowTo: " + String(beho+C) + ",";
+  webString += "      redFrom: " + String(beho+C) + ", redTo: 120,";
+  webString += "       minorTicks: 5";
+  webString += "    }; \n";
+  webString += "   var chart = new google.visualization.Gauge(document.getElementById('chart_divTemp')); \n";
+  webString += "  chart.draw(data, options); \n";
+  webString += "  } \n";
+  webString += "    </script> \n";
+  webString += "</head><body>\n";
 ```
+Itt hozza létre a függvény a Google Chartot használó hőmérsékletjelzőt.
+```C++
+  webString += "<form action=\"http://" + WiFi.localIP().toString() + "/submit\" method=\"POST\">";
+  webString += "<h1>Okos termoszt&aacutet</h1>\n";
+  webString += "<div style=\"color:red\">" + webMessage + "</div>\n";
+  webString += "<table style=\"width:500px;\"><tr><td>";
+  webString += "<div>Kaz&aacuten bekapcsol&aacutesa: &le; " + String(beho-C) + "&deg; C</div>\n";
+  webString += "<div>Kaz&aacuten kikapcsol&aacutesa: &ge; " + String(beho+C) + "&deg; C</div>\n";
+  webString += "</td><td style=\"text-align:right\">";
+  webString += "H&ocircm&eacuters&eacuteklet be.:  <input type='text' value='" + String(beho) + "' name='hofok' 
+  maxlength='3' size='2'><br>\n";
+  webString += "Hiszter&eacutezis :  <input type='text' value='" + String(C) + "' name='hiszti' maxlength='3' size='2'><br>\n";
+  webString += "</td><td style=\"text-align:right\">";
+  webString += "</td><td>";
+  webString += "<input type='submit' value='Nyomd meg!' >";
+  webString += "</td></tr></table>\n";
+  webString += "<table style=\"width:800px;\"><tr><td>";
+  webString += "<div style=\"width:300px\"><b>Utols&oacute beolvas&aacutes</b></div>\n";
+  webString += "<div>H&ocircm&eacuters&eacuteklet: " + t + "&deg; C</div>\n";
+  webString += "<div>P&aacuteratartalom: " + h + "%</div> \n";
+
+  if (al == "OFF")
+    webString += "<div>F&ucirct&eacutes kikapcsolva</div>";
+  else
+    webString += "<div>F&ucirct&eacutes bekapcsolva</div>";
+
+  webString += "<div>Email k&ucircld&eacutes minden " + String(aktime) + " percbe</div> \n";
+  webString += "<div><a href=\"http://" + WiFi.localIP().toString() + "\">Frissit</a></div>\n";
+   webString += "<div><a href=\"http://192.168.43.34/kiir.php\">SQL</a></div>\n";
+  webString += "</td><td>";
+  webString += "<div id=\"chart_divTemp\" style=\"width: 250px;\"></div>\n";
+  webString += "</td><td>";
+  webString += "<div id=\"chart_divHumid\" style=\"width: 250px;\"></div>\n";
+  webString += "</td></tr></table>\n";
+  webString += "Email k&ucircld&eacutes rendszeress&eacutege : <select name='select'>";
+  webString += "  <option value=\"semmi\"></option>";
+  webString += "  <option value=\"0\">most</option>";
+  webString += "  <option value=\"10\">Minden 10 percben</option>";
+  webString += "  <option value=\"30\">Minden 30 percben</option>";
+  webString += "  <option value=\"60\">Minden 60 percben</option>";
+  webString += "</select> <br>";
+  webString += "Email cim :  <input type='text' name='emailcim' size='33' value=" + email + "><br>";
+  webString += "<input type='submit' style='margin-left:120px' value='Nyomd meg ezt is!'  >";
+  webString += "</body></html>\n";
+}
+
+```
+Az oldal további tartalmának létrehozása: hőmérsékleti adatok kijelzése, módosítása; e-mail küldési opciók.
 Ezen felül kell hozzá két kezelő függvény is:
 ```c++
 void handle_root() {
@@ -215,11 +286,10 @@ void handle_root() {
   delay(100);
 }
 ```
+A handle lefutása esetén jön létre a setHTML()-ben lekódolt oldal.
 ```c++
 void handle_submit() {
-
   webMessage = "";
-
   if (server.args() > 0 ) {
     for ( uint8_t i = 0; i < server.args(); i++ ) {
 
@@ -249,18 +319,139 @@ void handle_submit() {
         else
           webMessage += "Sz&aacutemnak kell lennie!<br>";
       }
- 
+
+if(server.argName(i) == "select"){
+  if(server.arg(i) == "0"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim"){
+        email = String(server.arg(j));
+        Gsender *gsender = Gsender::Instance();  
+        String subject = "ESP8266 értesítés - azonnali e-mail";
+        gsender->Subject(subject)->Send(email, "Az aktuális hőmérséklet: "+t+" °C, a páratartalom: "+h+" %.");
+        webMessage += "Email elk&ucircldve!<br>";
+      }  
     }
   }
-```
-### E-mail küldés
-Az eszközünk képes e-mailt küldeni, egy felhasználó által megadott címre, a felhasználó által kiválasztott időközönként.
-```c++
-using namespace std;
-int main()
-{
-  cout<<"a kod helye";
-  return 0;
+  if(server.arg(i) == "10"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim")
+        email = String(server.arg(j));
+      aktime = 10;  
+    }
+  }
+  if(server.arg(i) == "30"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim")
+        email = String(server.arg(j));
+      aktime = 30;  
+    }
+  }
+  if(server.arg(i) == "60"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim")
+        email = String(server.arg(j));
+      aktime = 60;  
+    }
+  }
+}
+    }
+  }
+
+  if (webMessage == "") 
+    webMessage = "Be&aacutell&iacutet&aacutesok friss&uumlltek!";
+  
+  setHTML();
+  server.send(200, "text/html", webString);            
+  delay(100);
 }
 ```
+A submit valamelyik, a weboldalon található gomb lenyomásának esetén fut le, és dönti el milyen eseménynek kell bekövetkezni.
+### E-mail küldés
+Az eszközünk képes e-mailt küldeni, egy felhasználó által megadott címre, a felhasználó által kiválasztott időközönként, illetve minden indulásnál is küld egy e-mailt. A küldő oldali adatok a Gsender osztályban lettek deklarálva:
+```c++
+private:
+        const int SMTP_PORT = 465;
+        const char* SMTP_SERVER = "smtp.gmail.com";
+        //gmail bejelentkezéshez használt, Base64-ben kódolt felhasználónév
+        const char* EMAILBASE64_LOGIN = "dGVybW9zenRhdHByb2pla3RAZ21haWwuY29t";   
+        //gmail bejelentkezéshez használt, Base64-ben kódolt jelszó
+        const char* EMAILBASE64_PASSWORD = "QXNkMTIzNDU=";
+        const char* FROM = "termosztatprojekt@gmail.com";
+```
+Az alábbi részlet a setup() függvényben található meg, ez felel az induláskor történő e-mail elküldéséért.
+```c++
+  Gsender *gsender = Gsender::Instance();  
+  String subject = "Indulas";
+  gsender->Subject(subject)->Send("roland.borbely12@gmail.com", "elindult");
+```
+Az e-mail küldési frekvencia kiválasztása után történő gombnyomáskor a handle_submit() függvény ezen része felel a későbbi megfelelő működésért.
+```C++
+if(server.argName(i) == "select"){
+  if(server.arg(i) == "0"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim"){
+        email = String(server.arg(j));
+        Gsender *gsender = Gsender::Instance();  
+        String subject = "ESP8266 értesítés - azonnali e-mail";
+        gsender->Subject(subject)->Send(email, "Az aktuális hőmérséklet: "+t+" °C, a páratartalom: "+h+" %.");
+        webMessage += "Email elk&ucircldve!<br>";
+      }  
+    }
+  }
+  if(server.arg(i) == "10"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim")
+        email = String(server.arg(j));
+      aktime = 10;  
+    }
+  }
+  if(server.arg(i) == "30"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim")
+        email = String(server.arg(j));
+      aktime = 30;  
+    }
+  }
+  if(server.arg(i) == "60"){
+    for ( uint8_t j = 0; j < server.args(); j++ ){
+      if(server.argName(j) == "emailcim")
+        email = String(server.arg(j));
+      aktime = 60;  
+    }
+  }
+}
+```
+A tényleges e-mail küldés pedig a loopban történik meg, a handle_submit() által beállított értékek alapján.
+```c++
+if(aktime == 60){     //óránkénti e-mail küldés
+if(timeClient.getMinutes()%60 == 0 && timeClient.getMinutes() != akt)
+  {
+    akt = timeClient.getMinutes();
+    Gsender *gsender = Gsender::Instance();  
+    String subject = "ESP8266 értesítés - 1 óra";
+    gsender->Subject(subject)->Send(email, "Az aktuális hőmérséklet: "+t+" °C, a páratartalom: "+h+" %.");
+  }
+}
+
+if(aktime == 30){     //félóránkénti e-mail küldés
+if(timeClient.getMinutes()%30 == 0 && timeClient.getMinutes() != akt)
+  {
+    akt = timeClient.getMinutes();
+    Gsender *gsender = Gsender::Instance();  
+    String subject = "ESP8266 értesítés - 30 perc";
+    gsender->Subject(subject)->Send(email, "Az aktuális hőmérséklet: "+t+" °C, a páratartalom: "+h+" %.");
+  }
+}
+
+if(aktime == 10){      //10 percenkénti e-mail küldés (alapeset)
+if(timeClient.getMinutes()%10 == 0 && timeClient.getMinutes() != akt)
+  {
+    akt = timeClient.getMinutes();
+    Gsender *gsender = Gsender::Instance();  
+    String subject = "ESP8266 értesítés - 10 perc";
+    gsender->Subject(subject)->Send(email, "Az aktuális hőmérséklet: "+t+" °C, a páratartalom: "+h+" %.");
+  }
+}
+```
+
 ### SQL tárolás
