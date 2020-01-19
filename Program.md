@@ -453,5 +453,116 @@ if(timeClient.getMinutes()%10 == 0 && timeClient.getMinutes() != akt)
   }
 }
 ```
-
 ### SQL tárolás
+Az eszköz képes kommunikálni egy, a hálózaton található webszerverrel, valamint képes SQL adatbázisban tárolni a mért értékeket. A szerveren tárolt 2 php fájl segítségével lehet írni, illetve olvasni az adatbázist.
+####post.php - az adatok tárolása
+```php
+<?php
+$server = "localhost";   //ip cim
+$username = "root";          //felhasznalo
+$password = "";			 //jelszo
+$dbname = "esp_adat";			 //adatbazis neve, amibe irunk
+	
+$temperature="0";
+$humidity="0";
+
+$foabiztonsag="";
+$foabiztonsag_v="3r05v3d3l3m";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $foabiztonsag = input($_POST["foabiztonsag"]);
+    if($foabiztonsag == $foabiztonsag_v) {
+        $temperature = input($_POST["temperature"]);
+        $humidity = input($_POST["humidity"]);
+	
+	$conn = new mysqli($server, $username, $password, $dbname);			//csatlakozas a szerverhez
+        // csatlakozas ellenorzese
+        if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
+        } 
+	
+		$sql="INSERT INTO adatok (Hőmérséklet, Páratartalom)
+		VALUES ('" .$temperature."','".$humidity."')";
+		
+		$conn->query($sql);
+		$conn->close();		
+	}
+}
+
+function input($data) {
+    $data = trim($data);
+    $data = stripslashes($data);
+    $data = htmlspecialchars($data);
+    return $data;
+}
+?>
+```
+####kiir.php - az adatok olvasása
+```php
+<!DOCTYPE html>
+<html><body>
+<?php
+
+$server = "localhost";
+$dbname = "esp_adat";
+$username = "root";
+$password = "";
+
+
+$conn = new mysqli($server, $username, $password, $dbname);
+
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+} 
+
+$sql = "SELECT * FROM adatok ORDER BY id ASC";
+
+echo '<table cellspacing="5" cellpadding="5">
+      <tr> 
+        <td>ID</td> 
+        <td>Hőmérséklet</td> 
+        <td>Páratartalom</td> 
+        <td>Dátum</td> 
+      </tr>';
+ 
+if ($result = $conn->query($sql)) {
+    while ($row = $result->fetch_assoc()) {
+        $row_id = $row["id"];
+        $row_temperature = $row["Hőmérséklet"];
+        $row_humidity = $row["Páratartalom"];
+        $row_idopont = $row["Időpont"];
+      
+        echo '<tr> 
+                <td>' . $row_id . '</td> 
+                <td>' . $row_temperature . '</td> 
+                <td>' . $row_humidity . '</td> 
+                <td>' . $row_idopont . '</td> 
+              </tr>';
+    }
+    $result->free();
+}
+
+$conn->close();
+?> 
+</table>
+</body>
+</html>
+```
+#### A vezérlés
+A post meghívása egy HTTP POST esemény után történik meg, ez a loop() függvényben megy végbe:
+```c++
+if(timeClient.getMinutes() % 1 == 0 && timeClient.getMinutes() != aktsql)
+{
+  aktsql=timeClient.getMinutes();
+  HTTPClient http;
+  http.begin("http://192.168.43.34/post.php");
+  http.addHeader("Content-Type", "application/x-www-form-urlencoded");
+  String data = "foabiztonsag=" + foabiztonsag + "&temperature=" + t + " °C" + "&humidity=" + h + "%";
+  http.POST(data);
+  http.end();
+}
+```
+A kiíratás pedig a weboldalon található SQL hivatkozásra kattintva történik meg, ezt a hivatkozást a setHTML() hozza létre, és a setup() lefutása után a program futási idejében végig elérhető.
+```c++
+webString += "<div><a href=\"http://192.168.43.34/kiir.php\">SQL</a></div>\n";
+```
