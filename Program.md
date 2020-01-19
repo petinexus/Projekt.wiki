@@ -455,7 +455,7 @@ if(timeClient.getMinutes()%10 == 0 && timeClient.getMinutes() != akt)
 ```
 ### SQL tárolás
 Az eszköz képes kommunikálni egy, a hálózaton található webszerverrel, valamint képes SQL adatbázisban tárolni a mért értékeket. A szerveren tárolt 2 php fájl segítségével lehet írni, illetve olvasni az adatbázist.
-####post.php - az adatok tárolása
+#### post.php - az adatok tárolása
 ```php
 <?php
 $server = "localhost";   //ip cim
@@ -497,7 +497,7 @@ function input($data) {
 }
 ?>
 ```
-####kiir.php - az adatok olvasása
+#### kiir.php - az adatok olvasása
 ```php
 <!DOCTYPE html>
 <html><body>
