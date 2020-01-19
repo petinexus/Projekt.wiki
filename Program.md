@@ -86,7 +86,7 @@ void handle_submit() {
   }
 ```
 ### E-mail küldés
-Az eszközünk képes e-mailt küldeni, egy felhasználó által megadott címre.
+Az eszközünk képes e-mailt küldeni, egy felhasználó által megadott címre, a felhasználó által kiválasztott időközönként.
 ```c++
 using namespace std;
 int main()
